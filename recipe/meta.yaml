@@ -71,25 +71,25 @@ requirements:
     - {{ compiler('cxx') }}
     - {{ stdlib('c') }}
     - python
-    - root {{ root }}.*
+    - root_base {{ root }}.* cxx{{ root_cxx_standard }}*
     - cmake<4
     - make
   host:
-    - root {{ root }}.*
+    - root_base {{ root }}.* cxx{{ root_cxx_standard }}*
+    - python
     - zlib
     - bzip2
     - zstd
     - xz
     - pythia>=8.3
   run:
-    - root {{ root }}.*
+    - {{ pin_compatible('root_base', exact=True) }}
     - pythia>=8.3
 {% if version_major >= 3 %}
 test:
   source_files:
     - source/test
   requires:
-    - root {{ root }}.*
     # the test compiles testMass.cc; on Linux hep-forge's root brings a
     # compiler along, conda-forge's root on macOS does not
     - {{ compiler('cxx') }}  # [osx]
