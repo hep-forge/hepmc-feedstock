@@ -32,10 +32,17 @@ package:
   version: {{ environ.get('ANACONDA_VERSION', version)|replace("-", ".") }}
 
 source:
+  # hepmc.web.cern.ch (HepMC's release page) serves the same files, same
+  # sha256, as the GitLab archives; GitLab stays as the fallback. With
+  # GitLab first, an outage stalled every leg ~5 min before failing.
   {% if version_major < 3 %}
-  url: https://gitlab.cern.ch/hepmc/HepMC/-/archive/{{ version }}/HepMC-{{ version }}.tar.gz
+  url:
+    - https://hepmc.web.cern.ch/hepmc/releases/HepMC-{{ version }}.tar.gz
+    - https://gitlab.cern.ch/hepmc/HepMC/-/archive/{{ version }}/HepMC-{{ version }}.tar.gz
   {% else %}
-  url: https://gitlab.cern.ch/hepmc/HepMC3/-/archive/{{ version }}/HepMC3-{{ version }}.tar.gz
+  url:
+    - https://hepmc.web.cern.ch/hepmc/releases/HepMC3-{{ version }}.tar.gz
+    - https://gitlab.cern.ch/hepmc/HepMC3/-/archive/{{ version }}/HepMC3-{{ version }}.tar.gz
   {% endif %}
   {% if versions.get(version, None) %}
   sha256: {{ versions.get(version) }}
@@ -90,9 +97,9 @@ test:
   source_files:
     - source/test
   requires:
-    # the test compiles testMass.cc; on Linux hep-forge's root brings a
-    # compiler along, conda-forge's root on macOS does not
-    - {{ compiler('cxx') }}  # [osx]
+    # the test compiles testMass.cc; hep-forge's root used to bring a
+    # compiler along on Linux, conda-forge's root_base does not anywhere
+    - {{ compiler('cxx') }}
   commands:
 
     - HepMC3-config --prefix
